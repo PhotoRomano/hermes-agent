@@ -3385,14 +3385,19 @@ class GatewayRunner:
         """
         active = self._snapshot_running_agents()
 
-        action = "restarting" if self._restart_requested else "shutting down"
-        hint = (
-            "Your current task will be interrupted. "
-            "Send any message after restart and I'll try to resume where you left off."
-            if self._restart_requested
-            else "Your current task will be interrupted."
-        )
-        msg = f"⚠️ Gateway {action} — {hint}"
+        if self._restart_requested:
+            action = "restarting"
+            hint = (
+                "Your current task will be interrupted. "
+                "Send any message after restart and I'll pick up where you left off."
+            )
+        else:
+            action = "shutting down"
+            hint = (
+                "Your current task will be interrupted. "
+                "Background pipelines (StockPilot, monitors) continue running unattended."
+            )
+        msg = f"⚠️ Hermes {action} — {hint}"
 
         notified: set[tuple[str, str, Optional[str]]] = set()
         for session_key in active:
